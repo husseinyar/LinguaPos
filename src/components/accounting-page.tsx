@@ -45,6 +45,10 @@ export function AccountingPage() {
     setDialogOpen(false);
   };
 
+  const sortedTransactions = transactions
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
+    .slice(0, 10);
+
   return (
     <div className="flex min-h-screen w-full flex-col">
       <Header />
@@ -65,11 +69,11 @@ export function AccountingPage() {
           <CardContent>
             {transactions.length > 0 ? (
                  <div className="text-left text-sm">
-                    {transactions.map(tx => (
-                        <div key={tx.id} className="mb-2 p-2 border rounded-md">
+                    {sortedTransactions.map(tx => (
+                        <div key={tx.id} className="mb-2 p-2 border rounded-md grid grid-cols-2 md:grid-cols-4 gap-2 items-center">
                             <p><strong>{t('date')}:</strong> {tx.date.toLocaleDateString()}</p>
                             <p><strong>{t('description')}:</strong> {tx.description}</p>
-                            <p><strong>{t('type')}:</strong> {t(tx.type)}</p>
+                            <p><strong>{t('type')}:</strong> <span className={tx.type === 'income' ? 'text-green-600' : 'text-red-600'}>{t(tx.type)}</span></p>
                             <p><strong>{t('amount')}:</strong> ${tx.amount.toFixed(2)}</p>
                         </div>
                     ))}
@@ -110,7 +114,7 @@ export function AccountingPage() {
                 <Label htmlFor="type" className="text-right">
                   {t("type")}
                 </Label>
-                <Select name="type" required>
+                <Select name="type" required defaultValue="income">
                   <SelectTrigger className="col-span-3">
                     <SelectValue placeholder="Select type" />
                   </SelectTrigger>
