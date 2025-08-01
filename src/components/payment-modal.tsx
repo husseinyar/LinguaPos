@@ -5,18 +5,21 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useApp } from "@/hooks/use-app";
-import { Loader2, CheckCircle } from "lucide-react";
+import { Loader2, CheckCircle, Printer } from "lucide-react";
+import type { Order } from "@/lib/types";
 
 export function PaymentModal() {
-  const { isPaymentModalOpen, setPaymentModalOpen, t, handleSuccessfulPayment } = useApp() as any; // Cast because handleSuccessfulPayment is added dynamically
+  const { isPaymentModalOpen, setPaymentModalOpen, t, handleSuccessfulPayment, lastCompletedOrder, locale } = useApp();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   const onOpenChange = (open: boolean) => {
     if (!open) {
       // Reset state on close
-      setIsProcessing(false);
-      setIsSuccess(false);
+      setTimeout(() => {
+          setIsProcessing(false);
+          setIsSuccess(false);
+      }, 500);
     }
     setPaymentModalOpen(open);
   };
@@ -24,14 +27,26 @@ export function PaymentModal() {
   const handlePayment = () => {
     setIsProcessing(true);
     setTimeout(() => {
+      handleSuccessfulPayment();
       setIsProcessing(false);
       setIsSuccess(true);
     }, 2000); // Simulate network delay
   };
 
   const handleFinish = () => {
-    handleSuccessfulPayment();
+    setPaymentModalOpen(false);
   }
+
+  const handlePrintReceipt = () => {
+    if (!lastCompletedOrder) return;
+    
+    const receiptWindow = window.open('', '_blank');
+    if(receiptWindow) {
+      receiptWindow.document.write(generateReceiptHtml(lastCompletedOrder, t, locale));
+      receiptWindow.document.close();
+      receiptWindow.print();
+    }
+  };
 
   return (
     <Dialog open={isPaymentModalOpen} onOpenChange={onOpenChange}>
@@ -64,8 +79,12 @@ export function PaymentModal() {
               <DialogTitle className="font-headline">{t('paymentSuccessful')}</DialogTitle>
               <DialogDescription>{t('paymentSuccessDescription')}</DialogDescription>
             </DialogHeader>
-            <DialogFooter>
-              <Button className="w-full" onClick={handleFinish}>
+            <DialogFooter className="sm:justify-start gap-2">
+               <Button className="w-full" onClick={handlePrintReceipt}>
+                <Printer className="mr-2" />
+                {t('printReceipt')}
+              </Button>
+              <Button className="w-full" onClick={handleFinish} variant="outline">
                 {t('close')}
               </Button>
             </DialogFooter>
@@ -74,4 +93,57 @@ export function PaymentModal() {
       </DialogContent>
     </Dialog>
   );
+}
+
+function generateReceiptHtml(order: Order, t: Function, locale: string) {
+    const itemsHtml = order.items.map(item => `
+        <tr>
+            <td>${item.name[locale as 'en' | 'sv']}</td>
+            <td>${item.quantity}</td>
+            <td>$${item.price.toFixed(2)}</td>
+            <td>$${(item.price * item.quantity).toFixed(2)}</td>
+        </tr>
+    `).join('');
+
+    return `
+        <html>
+            <head>
+                <title>Receipt ${order.orderId}</title>
+                <style>
+                    body { font-family: 'PT Sans', sans-serif; margin: 2rem; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+                    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; }
+                    .header { text-align: center; margin-bottom: 2rem; }
+                    .total { font-weight: bold; font-size: 1.2rem; margin-top: 1rem; text-align: right; }
+                    @media print {
+                        body { margin: 0; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>${t('appName')}</h1>
+                    <p>Order ID: ${order.orderId}</p>
+                    <p>Date: ${new Date(order.date).toLocaleString()}</p>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsHtml}
+                    </tbody>
+                </table>
+                <div class="total">
+                    ${t('total')}: $${order.total.toFixed(2)}
+                </div>
+            </body>
+        </html>
+    `;
 }

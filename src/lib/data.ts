@@ -8,6 +8,7 @@ export const dummyProducts: Product[] = [
     price: 15,
     stock: 25,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-coffee-001',
   },
   {
     id: 2,
@@ -16,6 +17,7 @@ export const dummyProducts: Product[] = [
     price: 40,
     stock: 10,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-shuka-002',
   },
   {
     id: 3,
@@ -24,6 +26,7 @@ export const dummyProducts: Product[] = [
     price: 8,
     stock: 50,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-soap-003',
   },
   {
     id: 4,
@@ -32,6 +35,7 @@ export const dummyProducts: Product[] = [
     price: 25,
     stock: 15,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-necklace-004',
   },
   {
     id: 5,
@@ -40,6 +44,7 @@ export const dummyProducts: Product[] = [
     price: 55,
     stock: 5,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-elephant-005',
   },
   {
     id: 6,
@@ -48,6 +53,7 @@ export const dummyProducts: Product[] = [
     price: 30,
     stock: 30,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-towel-006',
   },
   {
     id: 7,
@@ -56,6 +62,7 @@ export const dummyProducts: Product[] = [
     price: 5,
     stock: 100,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-spice-007',
   },
   {
     id: 8,
@@ -64,6 +71,7 @@ export const dummyProducts: Product[] = [
     price: 35,
     stock: 20,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-bag-008',
   },
   {
     id: 9,
@@ -72,6 +80,7 @@ export const dummyProducts: Product[] = [
     price: 12,
     stock: 40,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-tea-009',
   },
   {
     id: 10,
@@ -80,5 +89,6 @@ export const dummyProducts: Product[] = [
     price: 20,
     stock: 18,
     image: 'https://placehold.co/600x400.png',
+    barcode: 'ks-resin-010',
   },
 ];

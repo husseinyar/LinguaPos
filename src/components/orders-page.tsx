@@ -14,7 +14,7 @@ import {
 } from "./ui/select";
 
 export function OrdersPage() {
-  const { t, orders, updateOrderStatus } = useApp();
+  const { t, orders, updateOrderStatus, locale } = useApp();
 
   const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
     updateOrderStatus(orderId, newStatus);
@@ -44,6 +44,7 @@ export function OrdersPage() {
                     <div>
                       <p className="font-semibold text-muted-foreground">{t("orderId")}</p>
                       <p className="font-mono text-xs">{order.orderId}</p>
+                       <p className="text-xs text-muted-foreground">{new Date(order.date).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="font-semibold text-muted-foreground">{t("customerEmail")}</p>
@@ -52,6 +53,7 @@ export function OrdersPage() {
                     <div>
                       <p className="font-semibold text-muted-foreground">{t("total")}</p>
                       <p>${order.total.toFixed(2)}</p>
+                       <p className="text-xs text-muted-foreground">{order.items.length} items</p>
                     </div>
                     <div>
                        <p className="font-semibold text-muted-foreground">{t("status")}</p>

@@ -10,9 +10,9 @@ import { useToast } from "@/components/ui/use-toast";
 type TranslationFunction = ReturnType<typeof getTranslator>;
 
 const dummyOrders: Order[] = [
-    { orderId: 'ord-123', customerEmail: 'alice@example.com', items: [1, 3], total: 23, status: 'pending' },
-    { orderId: 'ord-124', customerEmail: 'bob@example.com', items: [2, 5, 8], total: 130, status: 'shipped' },
-    { orderId: 'ord-125', customerEmail: 'charlie@example.com', items: [10], total: 20, status: 'delivered' },
+    { orderId: 'ord-123', customerEmail: 'alice@example.com', items: [], total: 23, status: 'pending', date: new Date() },
+    { orderId: 'ord-124', customerEmail: 'bob@example.com', items: [], total: 130, status: 'shipped', date: new Date() },
+    { orderId: 'ord-125', customerEmail: 'charlie@example.com', items: [], total: 20, status: 'delivered', date: new Date() },
 ];
 
 export interface AppContextType {
@@ -33,9 +33,11 @@ export interface AppContextType {
   isPaymentModalOpen: boolean;
   setPaymentModalOpen: (isOpen: boolean) => void;
   handleCheckout: () => void;
-  handleSuccessfulPayment: () => void;
+  handleSuccessfulPayment: (lastOrder: Order) => void;
   orders: Order[];
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  addProductByBarcode: (barcode: string) => void;
+  lastCompletedOrder: Order | null;
 }
 
 export const AppContext = createContext<AppContextType | null>(null);
@@ -47,6 +49,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isCartOpen, setCartOpen] = useState(false);
   const [isPaymentModalOpen, setPaymentModalOpen] = useState(false);
   const [orders, setOrders] = useState<Order[]>(dummyOrders);
+  const [lastCompletedOrder, setLastCompletedOrder] = useState<Order | null>(null);
   const { toast } = useToast();
 
   const t = useMemo(() => getTranslator(locale), [locale]);
@@ -55,16 +58,42 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCart((prevCart) => {
       const existingItem = prevCart.find((item) => item.id === product.id);
       if (existingItem) {
-        return prevCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
+        if(existingItem.quantity < product.stock) {
+            return prevCart.map((item) =>
+            item.id === product.id
+                ? { ...item, quantity: item.quantity + 1 }
+                : item
+            );
+        } else {
+            toast({
+                title: "Not enough stock",
+                description: `Only ${product.stock} items available.`,
+                variant: "destructive",
+            })
+            return prevCart;
+        }
       }
       return [...prevCart, { ...product, quantity: 1 }];
     });
     setCartOpen(true);
-  }, []);
+  }, [toast]);
+
+  const addProductByBarcode = useCallback((barcode: string) => {
+    const product = products.find(p => p.barcode === barcode);
+    if(product) {
+        addToCart(product);
+        toast({
+            title: t('productAdded'),
+            description: product.name[locale],
+        });
+    } else {
+        toast({
+            title: t('productNotFound'),
+            description: `No product found with barcode: ${barcode}`,
+            variant: "destructive",
+        })
+    }
+  }, [products, addToCart, toast, t, locale]);
 
   const removeFromCart = useCallback((productId: number) => {
     setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
@@ -106,11 +135,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const newOrder: Order = {
           orderId: `ord-${crypto.randomUUID().slice(0,8)}`,
           customerEmail: 'customer@example.com',
-          items: cart.map(item => item.id),
+          items: cart,
           total: cartTotal,
-          status: 'pending'
+          status: 'pending',
+          date: new Date(),
       }
       setOrders(prevOrders => [newOrder, ...prevOrders]);
+      setLastCompletedOrder(newOrder);
 
       setProducts(prevProducts => {
           const newProducts = [...prevProducts];
@@ -162,11 +193,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     handleCheckout,
     handleSuccessfulPayment,
     orders,
-    updateOrderStatus
+    updateOrderStatus,
+    addProductByBarcode,
+    lastCompletedOrder,
   }), [
     locale, t, products, cart, addToCart, removeFromCart, updateCartQuantity, restockProduct, 
     clearCart, cartCount, cartTotal, isCartOpen, isPaymentModalOpen, handleCheckout, handleSuccessfulPayment,
-    orders, updateOrderStatus
+    orders, updateOrderStatus, addProductByBarcode, lastCompletedOrder
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

@@ -4,11 +4,22 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter, SheetClose }
 import { useApp } from "@/hooks/use-app";
 import { ScrollArea } from "./ui/scroll-area";
 import Image from "next/image";
-import { MinusCircle, PlusCircle, Trash2, X } from "lucide-react";
+import { MinusCircle, PlusCircle, Trash2, X, ScanLine } from "lucide-react";
 import { Separator } from "./ui/separator";
+import { Input } from "./ui/input";
+import { useState } from "react";
 
 export function CartSheet() {
-  const { isCartOpen, setCartOpen, cart, t, locale, updateCartQuantity, removeFromCart, cartTotal, handleCheckout } = useApp();
+  const { isCartOpen, setCartOpen, cart, t, locale, updateCartQuantity, removeFromCart, cartTotal, handleCheckout, addProductByBarcode } = useApp();
+  const [barcode, setBarcode] = useState('');
+
+  const handleBarcodeScan = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addProductByBarcode(barcode);
+      setBarcode('');
+    }
+  }
 
   return (
     <Sheet open={isCartOpen} onOpenChange={setCartOpen}>
@@ -16,6 +27,16 @@ export function CartSheet() {
         <SheetHeader className="pr-6">
           <SheetTitle className="font-headline">{t('shoppingCart')}</SheetTitle>
         </SheetHeader>
+        <div className="relative mt-4 mb-2">
+            <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input 
+                placeholder={t('scanBarcodePlaceholder')}
+                value={barcode}
+                onChange={e => setBarcode(e.target.value)}
+                onKeyDown={handleBarcodeScan}
+                className="pl-10"
+            />
+        </div>
         {cart.length > 0 ? (
           <>
             <ScrollArea className="flex-1 pr-6 -mr-6">
@@ -63,6 +84,7 @@ export function CartSheet() {
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <h3 className="text-xl font-semibold">{t('emptyCart')}</h3>
+            <p className="text-sm text-muted-foreground">{t('scanBarcode')}</p>
             <SheetClose asChild>
                 <Button variant="outline">{t('continueShopping')}</Button>
             </SheetClose>

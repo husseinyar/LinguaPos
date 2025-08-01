@@ -11,7 +11,8 @@ type TranslationKey =
   | 'income' | 'expense' | 'allTransactions' | 'noTransactions' | 'lowStock' | 'orders' | 'orderId'
   | 'customerEmail' | 'status' | 'pending' | 'shipped' | 'delivered' | 'allOrders' | 'noOrders'
   | 'hrManagement' | 'addEmployee' | 'editEmployee' | 'employeeList' | 'employeeName' | 'role' | 'salary'
-  | 'actions' | 'save' | 'employeeFormDescription';
+  | 'actions' | 'save' | 'employeeFormDescription' | 'scanBarcode' | 'scanBarcodePlaceholder'
+  | 'productNotFound' | 'productAdded' | 'printReceipt';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
@@ -70,6 +71,11 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     actions: 'Actions',
     save: 'Save',
     employeeFormDescription: "Fill in the details to add or update an employee.",
+    scanBarcode: "Scan Barcode",
+    scanBarcodePlaceholder: "Enter barcode and press Enter",
+    productNotFound: "Product not found",
+    productAdded: "Product added to cart",
+    printReceipt: "Print Receipt",
   },
   sv: {
     appName: 'LinguaPOS',
@@ -127,6 +133,11 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     actions: 'Åtgärder',
     save: 'Spara',
     employeeFormDescription: "Fyll i uppgifterna för att lägga till eller uppdatera en anställd.",
+    scanBarcode: "Skanna streckkod",
+    scanBarcodePlaceholder: "Ange streckkod och tryck Enter",
+    productNotFound: "Produkten hittades inte",
+    productAdded: "Produkt tillagd i varukorgen",
+    printReceipt: "Skriv ut kvitto",
   },
 };
 

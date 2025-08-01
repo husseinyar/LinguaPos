@@ -12,6 +12,7 @@ export interface Product {
   price: number;
   stock: number;
   image: string;
+  barcode: string;
 }
 
 export interface CartItem extends Product {
@@ -31,9 +32,10 @@ export type OrderStatus = 'pending' | 'shipped' | 'delivered';
 export interface Order {
   orderId: string;
   customerEmail: string;
-  items: number[];
+  items: CartItem[];
   total: number;
   status: OrderStatus;
+  date: Date;
 }
 
 export interface Employee {
