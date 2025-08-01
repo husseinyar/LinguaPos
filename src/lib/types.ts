@@ -44,3 +44,9 @@ export interface Employee {
     role: string;
     salary: number;
 }
+
+export interface Document {
+  id: string;
+  name: string;
+  url: string;
+}

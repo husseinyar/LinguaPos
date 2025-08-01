@@ -12,7 +12,8 @@ type TranslationKey =
   | 'customerEmail' | 'status' | 'pending' | 'shipped' | 'delivered' | 'allOrders' | 'noOrders'
   | 'hrManagement' | 'addEmployee' | 'editEmployee' | 'employeeList' | 'employeeName' | 'role' | 'salary'
   | 'actions' | 'save' | 'employeeFormDescription' | 'scanBarcode' | 'scanBarcodePlaceholder'
-  | 'productNotFound' | 'productAdded' | 'printReceipt';
+  | 'productNotFound' | 'productAdded' | 'printReceipt' | 'documents' | 'uploadDocument' | 'documentList'
+  | 'fileName' | 'file' | 'documentName' | 'optionalDocumentName' | 'upload' | 'documentFormDescription';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
@@ -76,6 +77,15 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     productNotFound: "Product not found",
     productAdded: "Product added to cart",
     printReceipt: "Print Receipt",
+    documents: "Documents",
+    uploadDocument: "Upload Document",
+    documentList: "Document List",
+    fileName: "File Name",
+    file: "File",
+    documentName: "Document Name",
+    optionalDocumentName: "Optional, uses file name if empty",
+    upload: "Upload",
+    documentFormDescription: "Select a file and provide an optional name for it.",
   },
   sv: {
     appName: 'LinguaPOS',
@@ -138,6 +148,15 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     productNotFound: "Produkten hittades inte",
     productAdded: "Produkt tillagd i varukorgen",
     printReceipt: "Skriv ut kvitto",
+    documents: "Dokument",
+    uploadDocument: "Ladda upp dokument",
+    documentList: "Dokumentlista",
+    fileName: "Filnamn",
+    file: "Fil",
+    documentName: "Dokumentnamn",
+    optionalDocumentName: "Valfritt, använder filnamnet om tomt",
+    upload: "Ladda upp",
+    documentFormDescription: "Välj en fil och ange ett valfritt namn för den.",
   },
 };
 
