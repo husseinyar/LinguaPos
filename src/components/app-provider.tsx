@@ -5,7 +5,7 @@ import React, { createContext, useState, useMemo, useCallback } from 'react';
 import type { Locale, Product, CartItem, Order, OrderStatus } from '@/lib/types';
 import { dummyProducts } from '@/lib/data';
 import { getTranslator } from '@/lib/translations';
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "@/components/ui/use-toast";
 
 type TranslationFunction = ReturnType<typeof getTranslator>;
 
