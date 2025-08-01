@@ -1,3 +1,4 @@
+
 export type Locale = 'en' | 'sv';
 
 export interface Product {
@@ -33,4 +34,11 @@ export interface Order {
   items: number[];
   total: number;
   status: OrderStatus;
+}
+
+export interface Employee {
+    id: string;
+    name: string;
+    role: string;
+    salary: number;
 }

@@ -9,7 +9,9 @@ type TranslationKey =
   | 'payNow' | 'processingPayment' | 'paymentSuccessful' | 'paymentSuccessDescription' | 'close'
   | 'accounting' | 'transactions' | 'addTransaction' | 'date' | 'amount' | 'type' | 'description'
   | 'income' | 'expense' | 'allTransactions' | 'noTransactions' | 'lowStock' | 'orders' | 'orderId'
-  | 'customerEmail' | 'status' | 'pending' | 'shipped' | 'delivered' | 'allOrders' | 'noOrders';
+  | 'customerEmail' | 'status' | 'pending' | 'shipped' | 'delivered' | 'allOrders' | 'noOrders'
+  | 'hrManagement' | 'addEmployee' | 'editEmployee' | 'employeeList' | 'employeeName' | 'role' | 'salary'
+  | 'actions' | 'save' | 'employeeFormDescription';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
@@ -58,6 +60,16 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     delivered: 'Delivered',
     allOrders: 'All Orders',
     noOrders: 'No orders yet.',
+    hrManagement: 'HR Management',
+    addEmployee: 'Add Employee',
+    editEmployee: 'Edit Employee',
+    employeeList: 'Employee List',
+    employeeName: 'Name',
+    role: 'Role',
+    salary: 'Salary',
+    actions: 'Actions',
+    save: 'Save',
+    employeeFormDescription: "Fill in the details to add or update an employee.",
   },
   sv: {
     appName: 'LinguaPOS',
@@ -105,6 +117,16 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     delivered: 'Levererad',
     allOrders: 'Alla beställningar',
     noOrders: 'Inga beställningar än.',
+    hrManagement: 'HR-hantering',
+    addEmployee: 'Lägg till anställd',
+    editEmployee: 'Redigera anställd',
+    employeeList: 'Anställdalista',
+    employeeName: 'Namn',
+    role: 'Roll',
+    salary: 'Lön',
+    actions: 'Åtgärder',
+    save: 'Spara',
+    employeeFormDescription: "Fyll i uppgifterna för att lägga till eller uppdatera en anställd.",
   },
 };
 

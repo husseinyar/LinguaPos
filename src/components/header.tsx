@@ -1,6 +1,6 @@
 
 "use client";
-import { Book, ShoppingCart, ClipboardList } from "lucide-react";
+import { Book, ShoppingCart, ClipboardList, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "./language-toggle";
 import { useApp } from "@/hooks/use-app";
@@ -44,6 +44,12 @@ export function Header() {
                 <Link href="/orders">
                     <ClipboardList className="h-5 w-5" />
                     <span className="sr-only">{t('orders')}</span>
+                </Link>
+            </Button>
+             <Button variant="ghost" size="icon" asChild>
+                <Link href="/hr">
+                    <Users className="h-5 w-5" />
+                    <span className="sr-only">{t('hrManagement')}</span>
                 </Link>
             </Button>
           <Button
