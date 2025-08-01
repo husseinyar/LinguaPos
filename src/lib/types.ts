@@ -16,3 +16,11 @@ export interface Product {
 export interface CartItem extends Product {
   quantity: number;
 }
+
+export interface Transaction {
+  id: string;
+  date: Date;
+  amount: number;
+  type: 'income' | 'expense';
+  description: string;
+}

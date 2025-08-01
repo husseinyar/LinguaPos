@@ -5,7 +5,9 @@ type TranslationKey =
   | 'inStock' | 'outOfStock' | 'checkout' | 'total' | 'emptyCart' 
   | 'continueShopping' | 'shoppingCart' | 'quantity' | 'remove' | 'restock'
   | 'paymentModalTitle' | 'paymentModalDescription' | 'phoneNumber'
-  | 'payNow' | 'processingPayment' | 'paymentSuccessful' | 'paymentSuccessDescription' | 'close';
+  | 'payNow' | 'processingPayment' | 'paymentSuccessful' | 'paymentSuccessDescription' | 'close'
+  | 'accounting' | 'transactions' | 'addTransaction' | 'date' | 'amount' | 'type' | 'description'
+  | 'income' | 'expense' | 'allTransactions' | 'noTransactions';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
@@ -33,6 +35,17 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     paymentSuccessful: 'Payment Successful!',
     paymentSuccessDescription: 'Your order has been placed.',
     close: 'Close',
+    accounting: 'Accounting',
+    transactions: 'Transactions',
+    addTransaction: 'Add Transaction',
+    date: 'Date',
+    amount: 'Amount',
+    type: 'Type',
+    description: 'Description',
+    income: 'Income',
+    expense: 'Expense',
+    allTransactions: 'All Transactions',
+    noTransactions: 'No transactions yet.',
   },
   sv: {
     appName: 'LinguaPOS',
@@ -59,6 +72,17 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     paymentSuccessful: 'Betalning genomförd!',
     paymentSuccessDescription: 'Din beställning har lagts.',
     close: 'Stäng',
+    accounting: 'Bokföring',
+    transactions: 'Transaktioner',
+    addTransaction: 'Lägg till transaktion',
+    date: 'Datum',
+    amount: 'Belopp',
+    type: 'Typ',
+    description: 'Beskrivning',
+    income: 'Inkomst',
+    expense: 'Utgift',
+    allTransactions: 'Alla transaktioner',
+    noTransactions: 'Inga transaktioner än.',
   },
 };
 
