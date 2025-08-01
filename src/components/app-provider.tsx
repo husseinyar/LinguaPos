@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useState, useMemo, useCallback } from 'react';
@@ -7,6 +8,12 @@ import { getTranslator } from '@/lib/translations';
 import { useToast } from "@/hooks/use-toast";
 
 type TranslationFunction = ReturnType<typeof getTranslator>;
+
+const dummyOrders: Order[] = [
+    { orderId: 'ord-123', customerEmail: 'alice@example.com', items: [1, 3], total: 23, status: 'pending' },
+    { orderId: 'ord-124', customerEmail: 'bob@example.com', items: [2, 5, 8], total: 130, status: 'shipped' },
+    { orderId: 'ord-125', customerEmail: 'charlie@example.com', items: [10], total: 20, status: 'delivered' },
+];
 
 export interface AppContextType {
   locale: Locale;
@@ -27,6 +34,8 @@ export interface AppContextType {
   setPaymentModalOpen: (isOpen: boolean) => void;
   handleCheckout: () => void;
   handleSuccessfulPayment: () => void;
+  orders: Order[];
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
 }
 
 export const AppContext = createContext<AppContextType | null>(null);
@@ -37,6 +46,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setCartOpen] = useState(false);
   const [isPaymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [orders, setOrders] = useState<Order[]>(dummyOrders);
   const { toast } = useToast();
 
   const t = useMemo(() => getTranslator(locale), [locale]);
@@ -93,15 +103,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const cartTotal = useMemo(() => cart.reduce((total, item) => total + item.price * item.quantity, 0), [cart]);
 
   const handleSuccessfulPayment = useCallback(() => {
-      // Simulate saving order to Firestore
       const newOrder: Order = {
-          orderId: crypto.randomUUID(),
-          customerEmail: 'customer@example.com', // Dummy email for now
+          orderId: `ord-${crypto.randomUUID().slice(0,8)}`,
+          customerEmail: 'customer@example.com',
           items: cart.map(item => item.id),
           total: cartTotal,
           status: 'pending'
       }
-      console.log('Order created:', newOrder);
+      setOrders(prevOrders => [newOrder, ...prevOrders]);
 
       setProducts(prevProducts => {
           const newProducts = [...prevProducts];
@@ -127,6 +136,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setPaymentModalOpen(true);
   }, [cart.length]);
   
+  const updateOrderStatus = useCallback((orderId: string, status: OrderStatus) => {
+    setOrders(prevOrders => prevOrders.map(o => o.orderId === orderId ? {...o, status} : o));
+  }, []);
 
   const cartCount = useMemo(() => cart.reduce((count, item) => count + item.quantity, 0), [cart]);
 
@@ -148,14 +160,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     isPaymentModalOpen,
     setPaymentModalOpen,
     handleCheckout,
-    handleSuccessfulPayment
+    handleSuccessfulPayment,
+    orders,
+    updateOrderStatus
   }), [
     locale, t, products, cart, addToCart, removeFromCart, updateCartQuantity, restockProduct, 
-    clearCart, cartCount, cartTotal, isCartOpen, isPaymentModalOpen, handleCheckout, handleSuccessfulPayment
+    clearCart, cartCount, cartTotal, isCartOpen, isPaymentModalOpen, handleCheckout, handleSuccessfulPayment,
+    orders, updateOrderStatus
   ]);
-  
-  // Add handleSuccessfulPayment to value object to fix TS error
-  (value as any).handleSuccessfulPayment = handleSuccessfulPayment;
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

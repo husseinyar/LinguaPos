@@ -1,3 +1,4 @@
+
 import type { Locale } from './types';
 
 type TranslationKey = 
@@ -7,7 +8,8 @@ type TranslationKey =
   | 'paymentModalTitle' | 'paymentModalDescription' | 'phoneNumber'
   | 'payNow' | 'processingPayment' | 'paymentSuccessful' | 'paymentSuccessDescription' | 'close'
   | 'accounting' | 'transactions' | 'addTransaction' | 'date' | 'amount' | 'type' | 'description'
-  | 'income' | 'expense' | 'allTransactions' | 'noTransactions' | 'lowStock';
+  | 'income' | 'expense' | 'allTransactions' | 'noTransactions' | 'lowStock' | 'orders' | 'orderId'
+  | 'customerEmail' | 'status' | 'pending' | 'shipped' | 'delivered' | 'allOrders' | 'noOrders';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
@@ -47,6 +49,15 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     expense: 'Expense',
     allTransactions: 'All Transactions',
     noTransactions: 'No transactions yet.',
+    orders: 'Orders',
+    orderId: 'Order ID',
+    customerEmail: 'Customer',
+    status: 'Status',
+    pending: 'Pending',
+    shipped: 'Shipped',
+    delivered: 'Delivered',
+    allOrders: 'All Orders',
+    noOrders: 'No orders yet.',
   },
   sv: {
     appName: 'LinguaPOS',
@@ -85,6 +96,15 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     expense: 'Utgift',
     allTransactions: 'Alla transaktioner',
     noTransactions: 'Inga transaktioner än.',
+    orders: 'Beställningar',
+    orderId: 'Beställnings-ID',
+    customerEmail: 'Kund',
+    status: 'Status',
+    pending: 'Väntar',
+    shipped: 'Skickad',
+    delivered: 'Levererad',
+    allOrders: 'Alla beställningar',
+    noOrders: 'Inga beställningar än.',
   },
 };
 
