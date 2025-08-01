@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { useApp } from "@/hooks/use-app";
 import { PlusCircle, ShoppingCart } from "lucide-react";
+import { getTranslator } from "@/lib/translations";
 
 interface ProductCardProps {
   product: Product;
@@ -28,6 +29,17 @@ const aiHints: { [key: number]: string } = {
 export function ProductCard({ product }: ProductCardProps) {
   const { locale, t, addToCart, restockProduct } = useApp();
   const isOutOfStock = product.stock <= 0;
+  const isLowStock = product.stock > 0 && product.stock < 5;
+
+  const stockBadge = () => {
+    if (isOutOfStock) {
+        return <Badge variant="secondary">{t('outOfStock')}</Badge>
+    }
+    if (isLowStock) {
+        return <Badge variant="destructive">{`${t('lowStock')}! ${product.stock}`}</Badge>
+    }
+    return <Badge variant="outline">{`${t('inStock')}: ${product.stock}`}</Badge>
+  }
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
@@ -49,9 +61,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
         <CardDescription className="mt-2">{product.description[locale]}</CardDescription>
         <div className="mt-4 flex justify-between items-center">
-             <Badge variant={isOutOfStock ? "secondary" : "outline"}>
-                {isOutOfStock ? t('outOfStock') : `${t('inStock')}: ${product.stock}`}
-            </Badge>
+             {stockBadge()}
             <Button variant="ghost" size="icon" className="h-6 w-6" title={t('restock')} onClick={() => restockProduct(product.id, 5)}>
                 <PlusCircle className="h-4 w-4"/>
             </Button>

@@ -7,7 +7,7 @@ type TranslationKey =
   | 'paymentModalTitle' | 'paymentModalDescription' | 'phoneNumber'
   | 'payNow' | 'processingPayment' | 'paymentSuccessful' | 'paymentSuccessDescription' | 'close'
   | 'accounting' | 'transactions' | 'addTransaction' | 'date' | 'amount' | 'type' | 'description'
-  | 'income' | 'expense' | 'allTransactions' | 'noTransactions';
+  | 'income' | 'expense' | 'allTransactions' | 'noTransactions' | 'lowStock';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
@@ -19,6 +19,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     stock: 'Stock',
     inStock: 'In Stock',
     outOfStock: 'Out of Stock',
+    lowStock: 'Low Stock',
     checkout: 'Checkout',
     total: 'Total',
     emptyCart: 'Your cart is empty.',
@@ -56,6 +57,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     stock: 'Lager',
     inStock: 'I lager',
     outOfStock: 'Slut i lager',
+    lowStock: 'Lågt lager',
     checkout: 'Gå till kassan',
     total: 'Totalt',
     emptyCart: 'Din varukorg är tom.',
