@@ -24,3 +24,13 @@ export interface Transaction {
   type: 'income' | 'expense';
   description: string;
 }
+
+export type OrderStatus = 'pending' | 'shipped' | 'delivered';
+
+export interface Order {
+  orderId: string;
+  customerEmail: string;
+  items: number[];
+  total: number;
+  status: OrderStatus;
+}

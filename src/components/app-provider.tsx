@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useState, useMemo, useCallback } from 'react';
-import type { Locale, Product, CartItem } from '@/lib/types';
+import type { Locale, Product, CartItem, Order, OrderStatus } from '@/lib/types';
 import { dummyProducts } from '@/lib/data';
 import { getTranslator } from '@/lib/translations';
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +26,7 @@ export interface AppContextType {
   isPaymentModalOpen: boolean;
   setPaymentModalOpen: (isOpen: boolean) => void;
   handleCheckout: () => void;
+  handleSuccessfulPayment: () => void;
 }
 
 export const AppContext = createContext<AppContextType | null>(null);
@@ -89,7 +90,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCart([]);
   }, []);
 
+  const cartTotal = useMemo(() => cart.reduce((total, item) => total + item.price * item.quantity, 0), [cart]);
+
   const handleSuccessfulPayment = useCallback(() => {
+      // Simulate saving order to Firestore
+      const newOrder: Order = {
+          orderId: crypto.randomUUID(),
+          customerEmail: 'customer@example.com', // Dummy email for now
+          items: cart.map(item => item.id),
+          total: cartTotal,
+          status: 'pending'
+      }
+      console.log('Order created:', newOrder);
+
       setProducts(prevProducts => {
           const newProducts = [...prevProducts];
           cart.forEach(cartItem => {
@@ -106,7 +119,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           title: t('paymentSuccessful'),
           description: t('paymentSuccessDescription'),
       });
-  }, [cart, clearCart, t, toast]);
+  }, [cart, clearCart, t, toast, cartTotal]);
 
   const handleCheckout = useCallback(() => {
     if (cart.length === 0) return;
@@ -116,7 +129,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   
 
   const cartCount = useMemo(() => cart.reduce((count, item) => count + item.quantity, 0), [cart]);
-  const cartTotal = useMemo(() => cart.reduce((total, item) => total + item.price * item.quantity, 0), [cart]);
 
   const value = useMemo(() => ({
     locale,
