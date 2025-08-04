@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useApp } from "@/hooks/use-app";
-import { Loader2, CheckCircle, Printer, Download } from "lucide-react";
+import { Loader2, CheckCircle, Printer } from "lucide-react";
 import type { Order } from "@/lib/types";
 import dynamic from 'next/dynamic';
 
