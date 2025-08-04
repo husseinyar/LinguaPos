@@ -1,206 +1,113 @@
-
 "use client";
 
-import React, { createContext, useState, useMemo, useCallback } from 'react';
-import type { Locale, Product, CartItem, Order, OrderStatus } from '@/lib/types';
-import { dummyProducts } from '@/lib/data';
-import { getTranslator } from '@/lib/translations';
+import React, { createContext, useState, useMemo, useCallback, useEffect } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import type { Company, Product, Transaction, UserAccount } from '@/lib/types';
+import { mockData } from '@/lib/data';
 import { useToast } from "@/components/ui/use-toast";
+import { ThemeProvider as NextThemesProvider } from "next-themes"
+import type { ThemeProviderProps } from "next-themes/dist/types"
 
-type TranslationFunction = ReturnType<typeof getTranslator>;
-
-const dummyOrders: Order[] = [
-    { orderId: 'ord-123', customerEmail: 'alice@example.com', items: [], total: 23, status: 'pending', date: new Date() },
-    { orderId: 'ord-124', customerEmail: 'bob@example.com', items: [], total: 130, status: 'shipped', date: new Date() },
-    { orderId: 'ord-125', customerEmail: 'charlie@example.com', items: [], total: 20, status: 'delivered', date: new Date() },
-];
 
 export interface AppContextType {
-  locale: Locale;
-  setLocale: (locale: Locale) => void;
-  t: TranslationFunction;
+  companies: Company[];
+  currentCompany: Company | null;
+  setCurrentCompanyById: (companyId: string, redirect?: boolean) => void;
   products: Product[];
-  cart: CartItem[];
-  addToCart: (product: Product) => void;
-  removeFromCart: (productId: string) => void;
-  updateCartQuantity: (productId: string, quantity: number) => void;
-  clearCart: () => void;
-  restockProduct: (productId: string, amount: number) => void;
-  cartCount: number;
-  cartTotal: number;
-  isCartOpen: boolean;
-  setCartOpen: (isOpen: boolean) => void;
-  isPaymentModalOpen: boolean;
-  setPaymentModalOpen: (isOpen: boolean) => void;
-  handleCheckout: () => void;
-  handleSuccessfulPayment: (lastOrder: Order) => void;
-  orders: Order[];
-  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
-  addProductByBarcode: (barcode: string) => void;
-  lastCompletedOrder: Order | null;
+  transactions: Transaction[];
+  accounts: UserAccount[];
+  login: (email: string) => boolean;
+  logout: () => void;
+  isLoading: boolean;
 }
 
 export const AppContext = createContext<AppContextType | null>(null);
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocale] = useState<Locale>('en');
-  const [products, setProducts] = useState<Product[]>(dummyProducts);
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [isCartOpen, setCartOpen] = useState(false);
-  const [isPaymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [orders, setOrders] = useState<Order[]>(dummyOrders);
-  const [lastCompletedOrder, setLastCompletedOrder] = useState<Order | null>(null);
+function AppStateProvider({ children }: { children: React.ReactNode }) {
+  const [currentCompany, setCurrentCompany] = useState<Company | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const router = useRouter();
+  const pathname = usePathname();
 
-  const t = useMemo(() => getTranslator(locale), [locale]);
-
-  const addToCart = useCallback((product: Product) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => item.id === product.id);
-      if (existingItem) {
-        if(existingItem.quantity < product.stock) {
-            return prevCart.map((item) =>
-            item.id === product.id
-                ? { ...item, quantity: item.quantity + 1 }
-                : item
-            );
-        } else {
-            toast({
-                title: "Not enough stock",
-                description: `Only ${product.stock} items available.`,
-                variant: "destructive",
-            })
-            return prevCart;
+  const setCurrentCompanyById = useCallback((companyId: string, redirect = true) => {
+    setIsLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      const company = mockData.companies.find(c => c.id === companyId);
+      if (company) {
+        setCurrentCompany(company);
+        setProducts(mockData.products[companyId] || []);
+        setTransactions(mockData.transactions[companyId] || []);
+        localStorage.setItem('companyId', companyId);
+        if (redirect) {
+          router.push('/dashboard');
         }
+      } else {
+        toast({ title: "Company not found", variant: "destructive" });
       }
-      return [...prevCart, { ...product, quantity: 1 }];
-    });
-    setCartOpen(true);
-  }, [toast]);
+      setIsLoading(false);
+    }, 500);
+  }, [router, toast]);
 
-  const addProductByBarcode = useCallback((barcode: string) => {
-    const product = products.find(p => p.barcode === barcode);
-    if(product) {
-        addToCart(product);
-        toast({
-            title: t('productAdded'),
-            description: product.name,
-        });
+  useEffect(() => {
+    // Simulate loading data and checking auth state
+    const companyId = localStorage.getItem('companyId');
+    if (companyId) {
+      setCurrentCompanyById(companyId, false); // don't redirect
     } else {
-        toast({
-            title: t('productNotFound'),
-            description: `No product found with barcode: ${barcode}`,
-            variant: "destructive",
-        })
+       setIsLoading(false);
     }
-  }, [products, addToCart, toast, t]);
+  }, [setCurrentCompanyById]);
 
-  const removeFromCart = useCallback((productId: string) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
-  }, []);
-
-  const updateCartQuantity = useCallback((productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
-      return;
+  useEffect(() => {
+    // Redirect if not logged in and not on login page
+    if (!isLoading && !currentCompany && pathname !== '/') {
+        router.push('/');
     }
-    const product = products.find(p => p.id === productId);
-    if(product && quantity > product.stock) {
-        toast({
-            title: "Not enough stock",
-            description: `Only ${product.stock} items available.`,
-            variant: "destructive",
-        })
-        quantity = product.stock;
+  }, [currentCompany, pathname, isLoading, router]);
+
+  const login = useCallback((email: string): boolean => {
+    const account = mockData.accounts.find(acc => acc.email.toLowerCase() === email.toLowerCase());
+    if (account) {
+        setCurrentCompanyById(account.companyId);
+        return true;
     }
+    toast({ title: "Account not found", description: "Please check the email and try again.", variant: "destructive" });
+    return false;
+  }, [setCurrentCompanyById, toast]);
 
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === productId ? { ...item, quantity } : item
-      )
-    );
-  }, [products, removeFromCart, toast]);
-  
-  const restockProduct = useCallback((productId: string, amount: number) => {
-    setProducts(prevProducts => prevProducts.map(p => p.id === productId ? {...p, stock: p.stock + amount} : p));
-  }, []);
-
-  const clearCart = useCallback(() => {
-    setCart([]);
-  }, []);
-
-  const cartTotal = useMemo(() => cart.reduce((total, item) => total + (item.discount_price || item.price) * item.quantity, 0), [cart]);
-
-  const handleSuccessfulPayment = useCallback(() => {
-      const newOrder: Order = {
-          orderId: `ord-${crypto.randomUUID().slice(0,8)}`,
-          customerEmail: 'customer@example.com',
-          items: cart,
-          total: cartTotal,
-          status: 'pending',
-          date: new Date(),
-      }
-      setOrders(prevOrders => [newOrder, ...prevOrders]);
-      setLastCompletedOrder(newOrder);
-
-      setProducts(prevProducts => {
-          const newProducts = [...prevProducts];
-          cart.forEach(cartItem => {
-              const productIndex = newProducts.findIndex(p => p.id === cartItem.id);
-              if(productIndex !== -1) {
-                  newProducts[productIndex].stock -= cartItem.quantity;
-              }
-          });
-          return newProducts;
-      });
-      clearCart();
-      setPaymentModalOpen(false);
-      toast({
-          title: t('paymentSuccessful'),
-          description: t('paymentSuccessDescription'),
-      });
-  }, [cart, clearCart, t, toast, cartTotal]);
-
-  const handleCheckout = useCallback(() => {
-    if (cart.length === 0) return;
-    setCartOpen(false);
-    setPaymentModalOpen(true);
-  }, [cart.length]);
-  
-  const updateOrderStatus = useCallback((orderId: string, status: OrderStatus) => {
-    setOrders(prevOrders => prevOrders.map(o => o.orderId === orderId ? {...o, status} : o));
-  }, []);
-
-  const cartCount = useMemo(() => cart.reduce((count, item) => count + item.quantity, 0), [cart]);
+  const logout = useCallback(() => {
+    setCurrentCompany(null);
+    setProducts([]);
+    setTransactions([]);
+    localStorage.removeItem('companyId');
+    router.push('/');
+  }, [router]);
 
   const value = useMemo(() => ({
-    locale,
-    setLocale,
-    t,
+    companies: mockData.companies,
+    currentCompany,
+    setCurrentCompanyById,
     products,
-    cart,
-    addToCart,
-    removeFromCart,
-    updateCartQuantity,
-    restockProduct,
-    clearCart,
-    cartCount,
-    cartTotal,
-    isCartOpen,
-    setCartOpen,
-    isPaymentModalOpen,
-    setPaymentModalOpen,
-    handleCheckout,
-    handleSuccessfulPayment,
-    orders,
-    updateOrderStatus,
-    addProductByBarcode,
-    lastCompletedOrder,
+    transactions,
+    accounts: mockData.accounts,
+    login,
+    logout,
+    isLoading,
   }), [
-    locale, t, products, cart, addToCart, removeFromCart, updateCartQuantity, restockProduct, 
-    clearCart, cartCount, cartTotal, isCartOpen, isPaymentModalOpen, handleCheckout, handleSuccessfulPayment,
-    orders, updateOrderStatus, addProductByBarcode, lastCompletedOrder
+    currentCompany, products, transactions, login, logout, isLoading, setCurrentCompanyById
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function AppProvider({ children, ...props }: ThemeProviderProps) {
+    return (
+        <NextThemesProvider {...props} attribute="class" defaultTheme="system" enableSystem>
+            <AppStateProvider>{children}</AppStateProvider>
+        </NextThemesProvider>
+    )
 }
