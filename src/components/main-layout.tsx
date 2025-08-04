@@ -103,25 +103,32 @@ function MainSidebar() {
   );
 }
 
+function InnerLayout({ children }: { children: React.ReactNode }) {
+    const { isMobile } = useSidebar();
+    return (
+        <>
+            <MainSidebar />
+            <SidebarInset>
+                <header className="flex items-center justify-between p-4 border-b md:hidden">
+                    <p className="font-semibold">MarkPalace</p>
+                    <SidebarTrigger />
+                </header>
+                <main className="flex-1 p-4 md:p-6">
+                    {children}
+                </main>
+            </SidebarInset>
+        </>
+    )
+}
+
 export function MainLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const { isMobile } = useSidebar();
-  
   return (
     <SidebarProvider>
-        <MainSidebar />
-        <SidebarInset>
-            <header className="flex items-center justify-between p-4 border-b md:hidden">
-                <p className="font-semibold">MarkPalace</p>
-                <SidebarTrigger />
-            </header>
-            <main className="flex-1 p-4 md:p-6">
-                {children}
-            </main>
-        </SidebarInset>
+       <InnerLayout>{children}</InnerLayout>
     </SidebarProvider>
   )
 }
