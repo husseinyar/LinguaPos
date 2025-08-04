@@ -1,4 +1,5 @@
-import type { MockData } from './types';
+
+import type { MockData, Order } from './types';
 
 const company1Id = 'nairobi-hardware';
 const company2Id = 'mombasa-fashion';
@@ -17,22 +18,67 @@ export const mockData: MockData = {
   ],
   products: {
     [company1Id]: [
-      { id: 'p1', name: 'Hammer', category: 'Tools', price: 1200, stock: 50, image: 'https://placehold.co/300x300.png' },
-      { id: 'p2', name: 'Screwdriver Set', category: 'Tools', price: 1800, stock: 35, image: 'https://placehold.co/300x300.png' },
-      { id: 'p3', name: 'Power Drill', category: 'Power Tools', price: 8500, stock: 12, image: 'https://placehold.co/300x300.png' },
-      { id: 'p4', name: 'Safety Goggles', category: 'Safety', price: 500, stock: 150, image: 'https://placehold.co/300x300.png' },
-      { id: 'p5', name: 'Cement Bag', category: 'Building Materials', price: 650, stock: 200, image: 'https://placehold.co/300x300.png' },
+       { 
+        id: "DWT-789X",
+        name: "DeWalt 20V MAX XR Hammer Drill",
+        brand: "DeWalt",
+        category: "Drills",
+        price: 24500,
+        discount_price: 21999,
+        stock: 4,
+        image: "https://placehold.co/300x300.png",
+        features: [
+          "Brushless motor",
+          "3-speed transmission",
+          "0-34,000 BPM",
+          "Includes 2 batteries"
+        ],
+      },
+      { 
+        id: "BOS-456G",
+        name: "Bosch Professional Angle Grinder",
+        brand: "Bosch",
+        category: "Grinders",
+        price: 12800,
+        discount_price: null,
+        stock: 28,
+        image: "https://placehold.co/300x300.png",
+        features: [
+          "1100W motor",
+          "125mm disc capacity",
+          "Anti-vibration handle",
+          "Safety clutch"
+        ],
+      },
+      { 
+        id: "MAK-330L",
+        name: "Makita Cordless Circular Saw",
+        brand: "Makita",
+        category: "Saws",
+        price: 18750,
+        discount_price: 16999,
+        stock: 15,
+        image: "https://placehold.co/300x300.png",
+        features: [
+          "18V Li-Ion battery",
+          "5700 RPM",
+          "Electric brake",
+          "LED work light"
+        ],
+      },
+      { id: 'p4', name: 'Safety Goggles', brand: 'Stanley', category: 'Safety', price: 500, discount_price: null, stock: 150, image: 'https://placehold.co/300x300.png', features: ['Anti-scratch', 'UV protection'] },
+      { id: 'p5', name: 'Cement Bag', brand: 'Bamburi', category: 'Building Materials', price: 650, discount_price: null, stock: 200, image: 'https://placehold.co/300x300.png', features: ['50kg bag', 'Portland cement'] },
     ],
     [company2Id]: [
-      { id: 'p6', name: 'T-Shirt', category: 'Apparel', price: 1500, stock: 120, image: 'https://placehold.co/300x300.png' },
-      { id: 'p7', name: 'Jeans', category: 'Apparel', price: 3500, stock: 80, image: 'https://placehold.co/300x300.png' },
-      { id: 'p8', name: 'Sneakers', category: 'Footwear', price: 5000, stock: 40, image: 'https://placehold.co/300x300.png' },
-      { id: 'p9', name: 'Handbag', category: 'Accessories', price: 4200, stock: 3, image: 'https://placehold.co/300x300.png' },
+      { id: 'p6', name: 'T-Shirt', brand: 'Nike', category: 'Apparel', price: 1500, discount_price: null, stock: 120, image: 'https://placehold.co/300x300.png', features: ['Cotton', 'Crew neck'] },
+      { id: 'p7', name: 'Jeans', brand: 'Levi\'s', category: 'Apparel', price: 3500, discount_price: null, stock: 80, image: 'https://placehold.co/300x300.png', features: ['Denim', 'Straight fit'] },
+      { id: 'p8', name: 'Sneakers', brand: 'Adidas', category: 'Footwear', price: 5000, discount_price: null, stock: 40, image: 'https://placehold.co/300x300.png', features: ['Running shoes', 'Lightweight'] },
+      { id: 'p9', name: 'Handbag', brand: 'Gucci', category: 'Accessories', price: 4200, discount_price: null, stock: 3, image: 'https://placehold.co/300x300.png', features: ['Leather', 'Designer'] },
     ],
     [company3Id]: [
-      { id: 'p10', name: 'Smartphone', category: 'Mobiles', price: 45000, stock: 25, image: 'https://placehold.co/300x300.png' },
-      { id: 'p11', name: 'Laptop', category: 'Computers', price: 95000, stock: 15, image: 'https://placehold.co/300x300.png' },
-      { id: 'p12', name: 'Headphones', category: 'Audio', price: 7500, stock: 4, image: 'https://placehold.co/300x300.png' },
+      { id: 'p10', name: 'Smartphone', brand: 'Samsung', category: 'Mobiles', price: 45000, discount_price: null, stock: 25, image: 'https://placehold.co/300x300.png', features: ['6.5" screen', '128GB storage'] },
+      { id: 'p11', name: 'Laptop', brand: 'HP', category: 'Computers', price: 95000, discount_price: null, stock: 15, image: 'https://placehold.co/300x300.png', features: ['15.6" screen', 'Core i7', '16GB RAM'] },
+      { id: 'p12', name: 'Headphones', brand: 'Sony', category: 'Audio', price: 7500, discount_price: 6999, stock: 4, image: 'https://placehold.co/300x300.png', features: ['Noise-cancelling', 'Wireless'] },
     ],
   },
   transactions: {
@@ -50,3 +96,40 @@ export const mockData: MockData = {
     ]
   },
 };
+
+export const mockOrders: Order[] = [
+    {
+        orderId: 'ORD-12345',
+        customerEmail: 'james.k@construction.co.ke',
+        items: [
+            { 
+                id: "DWT-789X", name: "DeWalt 20V MAX XR Hammer Drill", brand: "DeWalt", category: "Drills", 
+                price: 24500, discount_price: 21999, stock: 42, image: "https://placehold.co/300x300.png",
+                features: ["Brushless motor", "3-speed transmission"],
+                quantity: 1
+            },
+        ],
+        total: 21999,
+        status: 'delivered',
+        date: '2024-07-28T10:00:00Z',
+    },
+    {
+        orderId: 'ORD-67890',
+        customerEmail: 'sarah.w@diy.com',
+        items: [
+             { 
+                id: "MAK-330L", name: "Makita Cordless Circular Saw", brand: "Makita", category: "Saws", 
+                price: 18750, discount_price: 16999, stock: 15, image: "https://placehold.co/300x300.png",
+                features: ["18V Li-Ion battery", "5700 RPM"],
+                quantity: 1
+             },
+             { 
+                id: 'p4', name: 'Safety Goggles', brand: 'Stanley', category: 'Safety', price: 500, discount_price: null, stock: 150, image: 'https://placehold.co/300x300.png', features: ['Anti-scratch', 'UV protection'],
+                quantity: 2
+             }
+        ],
+        total: 17999,
+        status: 'shipped',
+        date: '2024-07-29T14:30:00Z',
+    }
+]

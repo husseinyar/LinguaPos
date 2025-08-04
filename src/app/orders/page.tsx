@@ -1,14 +1,13 @@
+
 "use client";
 
-import { MainLayout } from "@/components/main-layout";
+import { AppProvider } from "@/components/app-provider";
+import { OrdersPage } from "@/components/orders-page";
 
-export default function OrdersPage() {
+export default function Orders() {
   return (
-    <MainLayout>
-        <div className="flex justify-between items-center mb-6">
-             <h1 className="text-3xl font-bold">Orders</h1>
-        </div>
-        <p>Orders table will go here...</p>
-    </MainLayout>
-  )
+    <AppProvider>
+      <OrdersPage />
+    </AppProvider>
+  );
 }
