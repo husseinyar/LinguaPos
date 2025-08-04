@@ -1,13 +1,13 @@
 
 "use client";
 
-import { AppProvider } from "@/components/app-provider";
+import { MainLayout } from "@/components/main-layout";
 import { OrdersPage } from "@/components/orders-page";
 
 export default function Orders() {
   return (
-    <AppProvider>
+    <MainLayout>
       <OrdersPage />
-    </AppProvider>
+    </MainLayout>
   );
 }
