@@ -3,6 +3,8 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { AppProvider } from '@/components/app-provider';
+import { PaymentModal } from '@/components/payment-modal';
+import { CartSheet } from '@/components/cart-sheet';
 
 export const metadata: Metadata = {
   title: 'MarkPalace',
@@ -24,6 +26,8 @@ export default function RootLayout({
       <body className="antialiased" suppressHydrationWarning>
         <AppProvider>
           {children}
+          <CartSheet />
+          <PaymentModal />
           <Toaster />
         </AppProvider>
       </body>
