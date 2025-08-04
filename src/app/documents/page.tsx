@@ -1,12 +1,13 @@
+
 "use client";
 
-import { AppProvider } from "@/components/app-provider";
-import { DocumentsPage } from "@/components/documents-page";
+import { MainLayout } from "@/components/main-layout";
+import { DocumentsPage as DocumentsComponent } from "@/components/documents-page";
 
 export default function Documents() {
   return (
-    <AppProvider>
-      <DocumentsPage />
-    </AppProvider>
+    <MainLayout>
+      <DocumentsComponent />
+    </MainLayout>
   );
 }

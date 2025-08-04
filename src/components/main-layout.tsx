@@ -28,6 +28,8 @@ import {
   Sun,
   Settings,
   CreditCard,
+  Book,
+  FileText,
 } from "lucide-react"
 import { useApp } from "@/hooks/use-app"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -62,6 +64,12 @@ function MainSidebar() {
     { href: "/customers", label: "Customers", icon: Users },
   ];
   
+  const moduleItems = [
+      { href: "/accounting", label: "Accounting", icon: Book },
+      { href: "/hr", label: "HR", icon: Users },
+      { href: "/documents", label: "Documents", icon: FileText },
+  ]
+
   const bottomMenuItems = [
     { href: "/subscription", label: "Subscription", icon: CreditCard },
     { href: "/settings", label: "Settings", icon: Settings },
@@ -83,6 +91,22 @@ function MainSidebar() {
         </SidebarHeader>
         <SidebarMenu>
           {menuItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+              >
+                <Link href={item.href}>
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+         <SidebarMenu>
+          <p className="px-2 text-xs font-semibold text-muted-foreground mb-1">Modules</p>
+          {moduleItems.map((item) => (
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 asChild
@@ -126,7 +150,7 @@ function MainSidebar() {
 }
 
 function InnerLayout({ children }: { children: React.ReactNode }) {
-    const { isMobile } = useSidebar();
+    useSidebar();
     return (
         <>
             <MainSidebar />

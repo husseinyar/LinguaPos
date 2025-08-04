@@ -1,13 +1,13 @@
 
 "use client";
 
-import { AppProvider } from "@/components/app-provider";
-import { HRPage } from "@/components/hr-page";
+import { MainLayout } from "@/components/main-layout";
+import { HRPage as HRComponent } from "@/components/hr-page";
 
 export default function HR() {
   return (
-    <AppProvider>
-      <HRPage />
-    </AppProvider>
+    <MainLayout>
+      <HRComponent />
+    </MainLayout>
   );
 }

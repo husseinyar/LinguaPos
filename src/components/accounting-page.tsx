@@ -1,7 +1,7 @@
+
 "use client";
 
 import { useState } from "react";
-import { Header } from "@/components/header";
 import { useApp } from "@/hooks/use-app";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
@@ -25,36 +25,39 @@ import {
   SelectValue,
 } from "./ui/select";
 import type { Transaction } from "@/lib/types";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
+import { Badge } from "./ui/badge";
 
 export function AccountingPage() {
-  const { t } = useApp();
+  const { t, transactions, addTransaction } = useApp();
   const [isDialogOpen, setDialogOpen] = useState(false);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
 
   const handleAddTransaction = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const newTransaction: Transaction = {
-      id: crypto.randomUUID(),
+    const newTransaction: Omit<Transaction, 'id' | 'productName' | 'quantity'> = {
       date: new Date(),
       amount: parseFloat(formData.get("amount") as string),
       type: formData.get("type") as "income" | "expense",
       description: formData.get("description") as string,
     };
-    setTransactions((prev) => [...prev, newTransaction]);
+    addTransaction(newTransaction);
     setDialogOpen(false);
   };
+  
+  const formatCurrency = (amount: number) => {
+    // This should ideally use the company's currency
+    return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
+  }
 
-  const sortedTransactions = transactions
-    .sort((a, b) => b.date.getTime() - a.date.getTime())
-    .slice(0, 10);
+  const financialTransactions = transactions
+    .filter(tx => tx.type === 'income' || tx.type === 'expense')
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <Header />
-      <main className="flex-1 p-4 sm:p-6 md:p-8">
+    <div className="space-y-6">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold font-headline">
+          <h1 className="text-3xl font-bold">
             {t("accounting")}
           </h1>
           <Button onClick={() => setDialogOpen(true)}>
@@ -67,17 +70,31 @@ export function AccountingPage() {
             <CardTitle>{t("allTransactions")}</CardTitle>
           </CardHeader>
           <CardContent>
-            {transactions.length > 0 ? (
-                 <div className="text-left text-sm">
-                    {sortedTransactions.map(tx => (
-                        <div key={tx.id} className="mb-2 p-2 border rounded-md grid grid-cols-2 md:grid-cols-4 gap-2 items-center">
-                            <p><strong>{t('date')}:</strong> {tx.date.toLocaleDateString()}</p>
-                            <p><strong>{t('description')}:</strong> {tx.description}</p>
-                            <p><strong>{t('type')}:</strong> <span className={tx.type === 'income' ? 'text-green-600' : 'text-red-600'}>{t(tx.type)}</span></p>
-                            <p><strong>{t('amount')}:</strong> ${tx.amount.toFixed(2)}</p>
-                        </div>
-                    ))}
-                </div>
+            {financialTransactions.length > 0 ? (
+                 <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>{t('date')}</TableHead>
+                            <TableHead>{t('description')}</TableHead>
+                            <TableHead>{t('type')}</TableHead>
+                            <TableHead className="text-right">{t('amount')}</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {financialTransactions.map((tx, index) => (
+                            <TableRow key={index}>
+                                <TableCell>{new Date(tx.date).toLocaleDateString()}</TableCell>
+                                <TableCell>{tx.description}</TableCell>
+                                <TableCell>
+                                    <Badge variant={tx.type === 'income' ? 'secondary' : 'destructive'}>
+                                        {t(tx.type)}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="text-right">{formatCurrency(tx.amount ?? 0)}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                 </Table>
             ) : (
               <div className="text-center text-muted-foreground py-12">
                 {t("noTransactions")}
@@ -85,7 +102,6 @@ export function AccountingPage() {
             )}
           </CardContent>
         </Card>
-      </main>
 
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>

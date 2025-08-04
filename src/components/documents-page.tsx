@@ -1,7 +1,7 @@
+
 "use client";
 
 import { useState } from "react";
-import { Header } from "@/components/header";
 import { useApp } from "@/hooks/use-app";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
@@ -77,11 +77,9 @@ export function DocumentsPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <Header />
-      <main className="flex-1 p-4 sm:p-6 md:p-8">
+    <div className="space-y-6">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold font-headline">
+          <h1 className="text-3xl font-bold">
             {t("documents")}
           </h1>
           <Button onClick={() => setDialogOpen(true)}>
@@ -124,7 +122,6 @@ export function DocumentsPage() {
             </Table>
           </CardContent>
         </Card>
-      </main>
 
        <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>

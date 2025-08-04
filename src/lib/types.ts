@@ -25,18 +25,20 @@ export interface Product {
 
 export interface Transaction {
   id: string;
-  productName: string;
-  type: 'sale' | 'return';
-  quantity: number;
-  total: number;
-  date: string;
+  productName?: string;
+  type: 'sale' | 'return' | 'income' | 'expense';
+  quantity?: number;
+  total?: number;
+  amount?: number;
+  description?: string;
+  date: string | Date;
 }
 
 export interface MockData {
   companies: Company[];
   accounts: UserAccount[];
   products: Record<string, Product[]>;
-  transactions: Record<string, Transaction[]>;
+  transactions: Record<string, Omit<Transaction, 'date'> & { date: string }[]>;
 }
 
 export type Locale = 'en' | 'sv';

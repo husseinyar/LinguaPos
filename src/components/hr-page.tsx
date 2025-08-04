@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import { Header } from "@/components/header";
 import { useApp } from "@/hooks/use-app";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
@@ -35,7 +34,7 @@ const dummyEmployees: Employee[] = [
 ];
 
 export function HRPage() {
-  const { t } = useApp();
+  const { t, currentCompany } = useApp();
   const [employees, setEmployees] = useState<Employee[]>(dummyEmployees);
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
@@ -75,15 +74,14 @@ export function HRPage() {
   };
   
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    const currency = currentCompany?.country === 'KE' ? 'KES' : 'USD';
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <Header />
-      <main className="flex-1 p-4 sm:p-6 md:p-8">
+    <div className="space-y-6">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold font-headline">
+          <h1 className="text-3xl font-bold">
             {t("hrManagement")}
           </h1>
           <Button onClick={() => handleOpenDialog()}>
@@ -125,7 +123,6 @@ export function HRPage() {
             </Table>
           </CardContent>
         </Card>
-      </main>
 
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
@@ -190,4 +187,3 @@ export function HRPage() {
     </div>
   );
 }
-

@@ -6,6 +6,10 @@ import { LanguageToggle } from "./language-toggle";
 import { useApp } from "@/hooks/use-app";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { MainLayout } from "./main-layout";
+import { SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from "./ui/sidebar";
+import { usePathname } from "next/navigation";
+
 
 export function Header() {
   const { t, setCartOpen, cartCount } = useApp();
@@ -34,30 +38,6 @@ export function Header() {
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
           <LanguageToggle />
-           <Button variant="ghost" size="icon" asChild>
-                <Link href="/accounting">
-                    <Book className="h-5 w-5" />
-                    <span className="sr-only">{t('accounting')}</span>
-                </Link>
-            </Button>
-             <Button variant="ghost" size="icon" asChild>
-                <Link href="/orders">
-                    <ClipboardList className="h-5 w-5" />
-                    <span className="sr-only">{t('orders')}</span>
-                </Link>
-            </Button>
-             <Button variant="ghost" size="icon" asChild>
-                <Link href="/hr">
-                    <Users className="h-5 w-5" />
-                    <span className="sr-only">{t('hrManagement')}</span>
-                </Link>
-            </Button>
-            <Button variant="ghost" size="icon" asChild>
-                <Link href="/documents">
-                    <FileText className="h-5 w-5" />
-                    <span className="sr-only">{t('documents')}</span>
-                </Link>
-            </Button>
           <Button
             variant="ghost"
             size="icon"

@@ -48,6 +48,7 @@ export interface AppContextType {
   handleCheckout: () => void;
   handleSuccessfulPayment: () => void;
   addProductByBarcode: (barcode: string) => void;
+  addTransaction: (transaction: Omit<Transaction, 'id' | 'productName' | 'quantity'>) => void;
 }
 
 export const AppContext = createContext<AppContextType | null>(null);
@@ -226,6 +227,14 @@ function AppStateProvider({ children }: { children: React.ReactNode }) {
         toast({ title: t('productNotFound'), variant: 'destructive' });
     }
   }, [products, addToCart, t, toast]);
+  
+  const addTransaction = useCallback((transaction: Omit<Transaction, 'id' | 'productName' | 'quantity'>) => {
+    const newTransaction: Transaction = {
+      id: `tx-${crypto.randomUUID()}`,
+      ...transaction
+    };
+    setTransactions(prev => [newTransaction, ...prev]);
+  }, []);
 
 
   const value = useMemo(() => ({
@@ -265,12 +274,14 @@ function AppStateProvider({ children }: { children: React.ReactNode }) {
     handleCheckout,
     handleSuccessfulPayment,
     addProductByBarcode,
+    addTransaction,
   }), [
     currentCompany, products, transactions, orders, isLoading, locale,
     isCartOpen, isPaymentModalOpen, cart, cartCount, cartTotal, lastCompletedOrder, t,
     setCurrentCompanyById, login, logout, setLocale, setCartOpen, addToCart,
     updateCartQuantity, removeFromCart, restockProduct, updateOrderStatus,
-    setPaymentModalOpen, handleCheckout, handleSuccessfulPayment, addProductByBarcode
+    setPaymentModalOpen, handleCheckout, handleSuccessfulPayment, addProductByBarcode,
+    addTransaction
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
