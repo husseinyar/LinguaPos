@@ -26,6 +26,7 @@ import {
   LogOut,
   Moon,
   Sun,
+  Settings,
 } from "lucide-react"
 import { useApp } from "@/hooks/use-app"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -59,6 +60,10 @@ function MainSidebar() {
     { href: "/orders", label: "Orders", icon: Receipt },
     { href: "/customers", label: "Customers", icon: Users },
   ];
+  
+  const bottomMenuItems = [
+    { href: "/settings", label: "Settings", icon: Settings },
+  ]
 
   return (
     <Sidebar>
@@ -91,6 +96,21 @@ function MainSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
+        <SidebarMenu>
+             {bottomMenuItems.map((item) => (
+                <SidebarMenuItem key={item.label}>
+                <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                >
+                    <Link href={item.href}>
+                    <item.icon className="h-4 w-4" />
+                    {item.label}
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+            ))}
+        </SidebarMenu>
         <div className="flex items-center justify-between">
             <ThemeToggle />
             <SidebarMenuButton onClick={logout} >
