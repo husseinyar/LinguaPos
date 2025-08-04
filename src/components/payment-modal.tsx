@@ -21,12 +21,6 @@ export function PaymentModal() {
   const { isPaymentModalOpen, setPaymentModalOpen, t, handleSuccessfulPayment, lastCompletedOrder } = useApp();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [isClient, setIsClient] = useState(false)
- 
-  useEffect(() => {
-    setIsClient(true)
-  }, [])
-
 
   const onOpenChange = (open: boolean) => {
     if (!open) {
@@ -99,9 +93,7 @@ export function PaymentModal() {
                 <Printer className="mr-2" />
                 {t('printReceipt')}
               </Button>
-               {isClient && lastCompletedOrder && (
-                  <ClientReceiptPDF order={lastCompletedOrder} t={t} />
-               )}
+               {lastCompletedOrder && <ClientReceiptPDF order={lastCompletedOrder} t={t} />}
               <Button className="w-full" onClick={handleFinish} variant="outline">
                 {t('close')}
               </Button>

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Document, Page, Text, View, StyleSheet, PDFDownloadLink } from '@react-pdf/renderer';
 import type { Order } from "@/lib/types";
 import { Button } from './ui/button';
@@ -12,7 +12,7 @@ function formatCurrency(amount: number) {
 }
 
 const ReceiptDocument = ({ order, t }: { order: Order, t: Function }) => {
-    // Moved StyleSheet.create inside the component to ensure it only runs on the client.
+    // StyleSheet.create must be run inside the component to avoid server-side execution.
     const styles = StyleSheet.create({
       page: { fontFamily: 'Helvetica', fontSize: 11, padding: 30, flexDirection: 'column' },
       header: { textAlign: 'center', marginBottom: 20 },
@@ -56,6 +56,21 @@ const ReceiptDocument = ({ order, t }: { order: Order, t: Function }) => {
 };
 
 export function ClientReceiptPDF({ order, t }: { order: Order, t: Function }) {
+    const [isClient, setIsClient] = useState(false)
+ 
+    useEffect(() => {
+        setIsClient(true)
+    }, [])
+
+    if (!isClient) {
+        return (
+            <Button className="w-full" variant="secondary" disabled>
+                <Download className="mr-2" />
+                Generating PDF...
+            </Button>
+        );
+    }
+    
     return (
         <PDFDownloadLink
             document={<ReceiptDocument order={order} t={t} />}
