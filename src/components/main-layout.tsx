@@ -27,6 +27,7 @@ import {
   Moon,
   Sun,
   Settings,
+  CreditCard,
 } from "lucide-react"
 import { useApp } from "@/hooks/use-app"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -62,6 +63,7 @@ function MainSidebar() {
   ];
   
   const bottomMenuItems = [
+    { href: "/subscription", label: "Subscription", icon: CreditCard },
     { href: "/settings", label: "Settings", icon: Settings },
   ]
 
@@ -130,7 +132,7 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
             <MainSidebar />
             <SidebarInset>
                 <header className="flex items-center justify-between p-4 border-b md:hidden">
-                    <p className="font-semibold">MarkPalace</p>
+                    <p className="font-semibold">LinguaPOS</p>
                     <SidebarTrigger />
                 </header>
                 <main className="flex-1 p-4 md:p-6">
