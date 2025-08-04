@@ -11,18 +11,68 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
+import { useEffect, useState } from "react";
+
+function OrderItem({ order }: { order: Order }) {
+    const { t, updateOrderStatus } = useApp();
+    const [dateString, setDateString] = useState('');
+
+    useEffect(() => {
+        setDateString(new Date(order.date).toLocaleString());
+    }, [order.date]);
+
+    const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
+        updateOrderStatus(orderId, newStatus);
+    };
+
+    const formatCurrency = (amount: number) => {
+        return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
+    }
+
+    return (
+        <div
+            key={order.orderId}
+            className="p-4 border rounded-lg grid grid-cols-2 md:grid-cols-4 gap-4 items-center"
+        >
+            <div>
+                <p className="font-semibold text-muted-foreground">{t("orderId")}</p>
+                <p className="font-mono text-xs">{order.orderId}</p>
+                <p className="text-xs text-muted-foreground">{dateString}</p>
+            </div>
+            <div>
+                <p className="font-semibold text-muted-foreground">{t("customerEmail")}</p>
+                <p>{order.customerEmail}</p>
+            </div>
+            <div>
+                <p className="font-semibold text-muted-foreground">{t("total")}</p>
+                <p>{formatCurrency(order.total)}</p>
+                <p className="text-xs text-muted-foreground">{order.items.length} items</p>
+            </div>
+            <div>
+                <p className="font-semibold text-muted-foreground">{t("status")}</p>
+                <Select
+                    value={order.status}
+                    onValueChange={(value) =>
+                        handleStatusChange(order.orderId, value as OrderStatus)
+                    }
+                >
+                    <SelectTrigger className="w-full md:w-auto">
+                        <SelectValue placeholder={t("status")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="pending">{t("pending")}</SelectItem>
+                        <SelectItem value="shipped">{t("shipped")}</SelectItem>
+                        <SelectItem value="delivered">{t("delivered")}</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+    );
+}
+
 
 export function OrdersPage() {
-  const { t, orders, updateOrderStatus } = useApp();
-
-  const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
-    updateOrderStatus(orderId, newStatus);
-  };
-  
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
-  }
-
+  const { t, orders } = useApp();
 
   return (
        <div className="space-y-6">
@@ -39,43 +89,7 @@ export function OrdersPage() {
                 {orders.length > 0 ? (
                     <div className="text-left text-sm space-y-4">
                     {orders.map((order) => (
-                        <div
-                        key={order.orderId}
-                        className="p-4 border rounded-lg grid grid-cols-2 md:grid-cols-4 gap-4 items-center"
-                        >
-                        <div>
-                            <p className="font-semibold text-muted-foreground">{t("orderId")}</p>
-                            <p className="font-mono text-xs">{order.orderId}</p>
-                            <p className="text-xs text-muted-foreground">{new Date(order.date).toLocaleString()}</p>
-                        </div>
-                        <div>
-                            <p className="font-semibold text-muted-foreground">{t("customerEmail")}</p>
-                            <p>{order.customerEmail}</p>
-                        </div>
-                        <div>
-                            <p className="font-semibold text-muted-foreground">{t("total")}</p>
-                            <p>{formatCurrency(order.total)}</p>
-                            <p className="text-xs text-muted-foreground">{order.items.length} items</p>
-                        </div>
-                        <div>
-                            <p className="font-semibold text-muted-foreground">{t("status")}</p>
-                            <Select
-                            value={order.status}
-                            onValueChange={(value) =>
-                                handleStatusChange(order.orderId, value as OrderStatus)
-                            }
-                            >
-                            <SelectTrigger className="w-full md:w-auto">
-                                <SelectValue placeholder={t("status")} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="pending">{t("pending")}</SelectItem>
-                                <SelectItem value="shipped">{t("shipped")}</SelectItem>
-                                <SelectItem value="delivered">{t("delivered")}</SelectItem>
-                            </SelectContent>
-                            </Select>
-                        </div>
-                        </div>
+                       <OrderItem key={order.orderId} order={order} />
                     ))}
                     </div>
                 ) : (

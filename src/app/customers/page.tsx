@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { MainLayout } from "@/components/main-layout";
 import { useApp } from "@/hooks/use-app";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,37 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
+interface Customer {
+    email: string;
+    name: string;
+    orderCount: number;
+    lastOrder: string;
+}
+
+function CustomerRow({ customer }: { customer: Customer }) {
+    const [lastOrderDate, setLastOrderDate] = useState('');
+
+    useEffect(() => {
+        setLastOrderDate(new Date(customer.lastOrder).toLocaleDateString());
+    }, [customer.lastOrder]);
+
+    return (
+        <TableRow>
+            <TableCell>
+                <div className="flex items-center gap-3">
+                    <Avatar>
+                        <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium">{customer.name}</span>
+                </div>
+            </TableCell>
+            <TableCell>{customer.email}</TableCell>
+            <TableCell className="text-center">{customer.orderCount}</TableCell>
+            <TableCell>{lastOrderDate}</TableCell>
+        </TableRow>
+    )
+}
 
 export default function CustomersPage() {
   const { orders } = useApp();
@@ -67,19 +98,7 @@ export default function CustomersPage() {
                             </TableHeader>
                             <TableBody>
                                 {customers.map((customer) => (
-                                <TableRow key={customer.email}>
-                                    <TableCell>
-                                        <div className="flex items-center gap-3">
-                                            <Avatar>
-                                                <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
-                                            </Avatar>
-                                            <span className="font-medium">{customer.name}</span>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>{customer.email}</TableCell>
-                                    <TableCell className="text-center">{customer.orderCount}</TableCell>
-                                    <TableCell>{new Date(customer.lastOrder).toLocaleDateString()}</TableCell>
-                                </TableRow>
+                                    <CustomerRow key={customer.email} customer={customer} />
                                 ))}
                             </TableBody>
                         </Table>
