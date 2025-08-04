@@ -9,6 +9,7 @@ import { useApp } from "@/hooks/use-app";
 import { Loader2, CheckCircle, Printer, Download } from "lucide-react";
 import type { Order } from "@/lib/types";
 import { Document, Page, Text, View, StyleSheet, PDFDownloadLink } from '@react-pdf/renderer';
+import dynamic from 'next/dynamic';
 
 
 // PDF Receipt Component
@@ -52,6 +53,12 @@ const ReceiptDocument = ({ order, t }: { order: Order, t: Function }) => (
     </Page>
   </Document>
 );
+
+const ClientPDFDownloadLink = dynamic(() => import('@react-pdf/renderer').then(mod => mod.PDFDownloadLink), {
+  ssr: false,
+  loading: () => <Button className="w-full" variant="secondary" disabled>Generating PDF...</Button>
+});
+
 
 export function PaymentModal() {
   const { isPaymentModalOpen, setPaymentModalOpen, t, handleSuccessfulPayment, lastCompletedOrder } = useApp();
@@ -136,7 +143,7 @@ export function PaymentModal() {
                 {t('printReceipt')}
               </Button>
                {isClient && lastCompletedOrder ? (
-                  <PDFDownloadLink
+                  <ClientPDFDownloadLink
                     document={<ReceiptDocument order={lastCompletedOrder} t={t} />}
                     fileName={`receipt-${lastCompletedOrder.orderId}.pdf`}
                     className="w-full"
@@ -147,7 +154,7 @@ export function PaymentModal() {
                         {loading ? 'Generating PDF...' : 'Download PDF'}
                       </Button>
                     )}
-                  </PDFDownloadLink>
+                  </ClientPDFDownloadLink>
                 ) : null}
               <Button className="w-full" onClick={handleFinish} variant="outline">
                 {t('close')}
