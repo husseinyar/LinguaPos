@@ -17,7 +17,7 @@ type TranslationKey =
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
-    appName: 'Kenya Power Tools Pro',
+    appName: 'LinguaPOS',
     tagline: 'Your Multilingual Point of Sale',
     products: 'Products',
     cart: 'Cart',
@@ -34,8 +34,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     quantity: 'Qty',
     remove: 'Remove',
     restock: 'Restock',
-    paymentModalTitle: 'M-Pesa Payment',
-    paymentModalDescription: 'Enter your phone number to simulate payment.',
+    paymentModalTitle: 'Complete Payment',
+    paymentModalDescription: 'Select a payment method and complete the transaction.',
     phoneNumber: 'Phone Number',
     payNow: 'Pay Now',
     processingPayment: 'Processing...',
@@ -88,7 +88,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     documentFormDescription: "Select a file and provide an optional name for it.",
   },
   sv: {
-    appName: 'Kenya Power Tools Pro',
+    appName: 'LinguaPOS',
     tagline: 'Ditt Flerspråkiga Kassasystem',
     products: 'Produkter',
     cart: 'Varukorg',
@@ -105,8 +105,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     quantity: 'Antal',
     remove: 'Ta bort',
     restock: 'Fyll på lager',
-    paymentModalTitle: 'M-Pesa Betalning',
-    paymentModalDescription: 'Ange ditt telefonnummer för att simulera betalning.',
+    paymentModalTitle: 'Slutför betalning',
+    paymentModalDescription: 'Välj en betalningsmetod och slutför transaktionen.',
     phoneNumber: 'Telefonnummer',
     payNow: 'Betala nu',
     processingPayment: 'Bearbetar...',

@@ -9,22 +9,25 @@ import { useApp } from "@/hooks/use-app";
 import { Loader2, CheckCircle, Printer } from "lucide-react";
 import type { Order } from "@/lib/types";
 import dynamic from 'next/dynamic';
-
-
-const ClientReceiptPDF = dynamic(() => import('./receipt-pdf').then(mod => mod.ClientReceiptPDF), {
-  ssr: false,
-  loading: () => <Button className="w-full" variant="secondary" disabled>Generating PDF...</Button>
-});
-
+import { ClientReceiptPDF } from "./receipt-pdf";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 
 export function PaymentModal() {
-  const { isPaymentModalOpen, setPaymentModalOpen, t, handleSuccessfulPayment, lastCompletedOrder } = useApp();
+  const { isPaymentModalOpen, setPaymentModalOpen, t, handleSuccessfulPayment, lastCompletedOrder, currentCompany } = useApp();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('');
+
+  useEffect(() => {
+    if (currentCompany?.country === 'KE') {
+      setPaymentMethod('mpesa');
+    } else if (currentCompany?.country === 'SO') {
+      setPaymentMethod('zaad');
+    }
+  }, [currentCompany]);
 
   const onOpenChange = (open: boolean) => {
     if (!open) {
-      // Reset state on close
       setTimeout(() => {
           setIsProcessing(false);
           setIsSuccess(false);
@@ -57,6 +60,38 @@ export function PaymentModal() {
     }
   };
 
+  const renderPaymentFields = () => {
+    if (currentCompany?.country === 'KE') {
+      return (
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="phone" className="text-right">
+            {t('phoneNumber')}
+          </Label>
+          <Input id="phone" defaultValue="+254 7" className="col-span-3" />
+        </div>
+      );
+    }
+    if (currentCompany?.country === 'SO') {
+      return (
+        <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="grid grid-cols-2 gap-4">
+          <div>
+            <RadioGroupItem value="zaad" id="zaad" className="peer sr-only" />
+            <Label htmlFor="zaad" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+              Zaad
+            </Label>
+          </div>
+          <div>
+            <RadioGroupItem value="paypal" id="paypal" className="peer sr-only" />
+            <Label htmlFor="paypal" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+              PayPal
+            </Label>
+          </div>
+        </RadioGroup>
+      );
+    }
+    return null;
+  }
+
   return (
     <Dialog open={isPaymentModalOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
@@ -67,12 +102,7 @@ export function PaymentModal() {
               <DialogDescription>{t('paymentModalDescription')}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="phone" className="text-right">
-                  {t('phoneNumber')}
-                </Label>
-                <Input id="phone" defaultValue="+254 7" className="col-span-3" />
-              </div>
+              {renderPaymentFields()}
             </div>
             <DialogFooter>
               <Button type="submit" className="w-full" onClick={handlePayment} disabled={isProcessing}>

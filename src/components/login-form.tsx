@@ -21,7 +21,7 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl font-bold">MarkPalace</CardTitle>
+        <CardTitle className="text-2xl font-bold">LinguaPOS</CardTitle>
         <CardDescription>Select a company to log in</CardDescription>
       </CardHeader>
       <CardContent>

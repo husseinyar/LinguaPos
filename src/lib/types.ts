@@ -3,6 +3,7 @@ export interface Company {
   id: string;
   name: string;
   logo: string;
+  country: 'KE' | 'SO';
 }
 
 export interface UserAccount {
