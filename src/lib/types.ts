@@ -2,15 +2,14 @@
 export type Locale = 'en' | 'sv';
 
 export interface Product {
-  id: number;
-  name: {
-    [key in Locale]: string;
-  };
-  description: {
-    [key in Locale]: string;
-  };
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
   price: number;
+  discount_price?: number | null;
   stock: number;
+  features: string[];
   image: string;
   barcode: string;
 }

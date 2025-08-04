@@ -17,7 +17,7 @@ type TranslationKey =
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
-    appName: 'LinguaPOS',
+    appName: 'Kenya Power Tools Pro',
     tagline: 'Your Multilingual Point of Sale',
     products: 'Products',
     cart: 'Cart',
@@ -88,7 +88,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     documentFormDescription: "Select a file and provide an optional name for it.",
   },
   sv: {
-    appName: 'LinguaPOS',
+    appName: 'Kenya Power Tools Pro',
     tagline: 'Ditt Flerspråkiga Kassasystem',
     products: 'Produkter',
     cart: 'Varukorg',

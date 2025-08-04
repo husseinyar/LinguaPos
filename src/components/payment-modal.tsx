@@ -1,3 +1,4 @@
+
 "use client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -95,13 +96,18 @@ export function PaymentModal() {
   );
 }
 
+function formatCurrency(amount: number) {
+    return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
+}
+
+
 function generateReceiptHtml(order: Order, t: Function, locale: string) {
     const itemsHtml = order.items.map(item => `
         <tr>
-            <td>${item.name[locale as 'en' | 'sv']}</td>
+            <td>${item.name}</td>
             <td>${item.quantity}</td>
-            <td>$${item.price.toFixed(2)}</td>
-            <td>$${(item.price * item.quantity).toFixed(2)}</td>
+            <td>${formatCurrency(item.discount_price || item.price)}</td>
+            <td>${formatCurrency((item.discount_price || item.price) * item.quantity)}</td>
         </tr>
     `).join('');
 
@@ -141,7 +147,7 @@ function generateReceiptHtml(order: Order, t: Function, locale: string) {
                     </tbody>
                 </table>
                 <div class="total">
-                    ${t('total')}: $${order.total.toFixed(2)}
+                    ${t('total')}: ${formatCurrency(order.total)}
                 </div>
             </body>
         </html>

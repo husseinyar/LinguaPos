@@ -22,10 +22,10 @@ export interface AppContextType {
   products: Product[];
   cart: CartItem[];
   addToCart: (product: Product) => void;
-  removeFromCart: (productId: number) => void;
-  updateCartQuantity: (productId: number, quantity: number) => void;
+  removeFromCart: (productId: string) => void;
+  updateCartQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
-  restockProduct: (productId: number, amount: number) => void;
+  restockProduct: (productId: string, amount: number) => void;
   cartCount: number;
   cartTotal: number;
   isCartOpen: boolean;
@@ -84,7 +84,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         addToCart(product);
         toast({
             title: t('productAdded'),
-            description: product.name[locale],
+            description: product.name,
         });
     } else {
         toast({
@@ -93,13 +93,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             variant: "destructive",
         })
     }
-  }, [products, addToCart, toast, t, locale]);
+  }, [products, addToCart, toast, t]);
 
-  const removeFromCart = useCallback((productId: number) => {
+  const removeFromCart = useCallback((productId: string) => {
     setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
   }, []);
 
-  const updateCartQuantity = useCallback((productId: number, quantity: number) => {
+  const updateCartQuantity = useCallback((productId: string, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(productId);
       return;
@@ -121,7 +121,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
   }, [products, removeFromCart, toast]);
   
-  const restockProduct = useCallback((productId: number, amount: number) => {
+  const restockProduct = useCallback((productId: string, amount: number) => {
     setProducts(prevProducts => prevProducts.map(p => p.id === productId ? {...p, stock: p.stock + amount} : p));
   }, []);
 
@@ -129,7 +129,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCart([]);
   }, []);
 
-  const cartTotal = useMemo(() => cart.reduce((total, item) => total + item.price * item.quantity, 0), [cart]);
+  const cartTotal = useMemo(() => cart.reduce((total, item) => total + (item.discount_price || item.price) * item.quantity, 0), [cart]);
 
   const handleSuccessfulPayment = useCallback(() => {
       const newOrder: Order = {

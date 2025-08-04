@@ -19,6 +19,11 @@ export function OrdersPage() {
   const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
     updateOrderStatus(orderId, newStatus);
   };
+  
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
+  }
+
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -52,7 +57,7 @@ export function OrdersPage() {
                     </div>
                     <div>
                       <p className="font-semibold text-muted-foreground">{t("total")}</p>
-                      <p>${order.total.toFixed(2)}</p>
+                      <p>{formatCurrency(order.total)}</p>
                        <p className="text-xs text-muted-foreground">{order.items.length} items</p>
                     </div>
                     <div>

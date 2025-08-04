@@ -1,3 +1,4 @@
+
 "use client";
 import Image from "next/image";
 import type { Product } from "@/lib/types";
@@ -5,26 +6,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useApp } from "@/hooks/use-app";
-import { PlusCircle, ShoppingCart } from "lucide-react";
-import { getTranslator } from "@/lib/translations";
+import { PlusCircle, ShoppingCart, Tag } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
 }
 
-const aiHints: { [key: number]: string } = {
-  1: 'coffee beans',
-  2: 'maasai blanket',
-  3: 'soap bar',
-  4: 'beaded necklace',
-  5: 'elephant sculpture',
-  6: 'beach towel',
-  7: 'spices',
-  8: 'woven bag',
-  9: 'tea box',
-  10: 'incense resin',
+const aiHints: { [key: string]: string } = {
+  "DWT-789X": 'hammer drill',
+  "BOS-456G": 'angle grinder',
+  "MAK-330L": 'circular saw',
 };
-
 
 export function ProductCard({ product }: ProductCardProps) {
   const { locale, t, addToCart, restockProduct } = useApp();
@@ -40,14 +32,26 @@ export function ProductCard({ product }: ProductCardProps) {
     }
     return <Badge variant="outline">{`${t('inStock')}: ${product.stock}`}</Badge>
   }
+  
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
+  }
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-      <CardHeader className="p-0">
+      <CardHeader className="p-0 relative">
+        <div className="absolute top-2 left-2 z-10">
+            <Badge variant="secondary">{product.brand}</Badge>
+        </div>
+        {product.discount_price && (
+             <div className="absolute top-2 right-2 z-10 bg-primary text-primary-foreground p-1 rounded-md">
+                <Tag className="h-4 w-4" />
+            </div>
+        )}
         <div className="relative aspect-square w-full">
           <Image
             src={product.image}
-            alt={product.name[locale]}
+            alt={product.name}
             fill
             className="object-cover"
             data-ai-hint={aiHints[product.id] || 'product'}
@@ -56,10 +60,21 @@ export function ProductCard({ product }: ProductCardProps) {
       </CardHeader>
       <CardContent className="flex-1 p-4">
         <div className="flex justify-between items-start gap-2">
-            <CardTitle className="text-lg font-headline">{product.name[locale]}</CardTitle>
-            <div className="text-lg font-semibold text-primary font-headline">${product.price}</div>
+            <CardTitle className="text-lg font-headline">{product.name}</CardTitle>
+            <div className="text-lg font-semibold text-primary font-headline whitespace-nowrap">
+                {product.discount_price ? (
+                    <div className="flex flex-col items-end">
+                        <span>{formatCurrency(product.discount_price)}</span>
+                        <span className="text-sm text-muted-foreground line-through">{formatCurrency(product.price)}</span>
+                    </div>
+                ) : (
+                    <span>{formatCurrency(product.price)}</span>
+                )}
+            </div>
         </div>
-        <CardDescription className="mt-2">{product.description[locale]}</CardDescription>
+        <ul className="mt-2 text-sm text-muted-foreground list-disc pl-5">
+            {product.features.slice(0,2).map(feature => <li key={feature}>{feature}</li>)}
+        </ul>
         <div className="mt-4 flex justify-between items-center">
              {stockBadge()}
             <Button variant="ghost" size="icon" className="h-6 w-6" title={t('restock')} onClick={() => restockProduct(product.id, 5)}>
