@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { useApp } from "@/hooks/use-app";
 import { PlusCircle, ShoppingCart, Tag } from "lucide-react";
+import { useState, useEffect } from "react";
 
 interface ProductCardProps {
   product: Product;
@@ -20,6 +21,19 @@ const aiHints: { [key: string]: string } = {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { locale, t, addToCart, restockProduct } = useApp();
+  const [formattedPrice, setFormattedPrice] = useState<string>('');
+  const [formattedDiscountPrice, setFormattedDiscountPrice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const formatCurrency = (amount: number) => {
+      return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
+    }
+    setFormattedPrice(formatCurrency(product.price));
+    if (product.discount_price) {
+      setFormattedDiscountPrice(formatCurrency(product.discount_price));
+    }
+  }, [product.price, product.discount_price]);
+
   const isOutOfStock = product.stock <= 0;
   const isLowStock = product.stock > 0 && product.stock < 5;
 
@@ -31,10 +45,6 @@ export function ProductCard({ product }: ProductCardProps) {
         return <Badge variant="destructive">{`${t('lowStock')}! ${product.stock}`}</Badge>
     }
     return <Badge variant="outline">{`${t('inStock')}: ${product.stock}`}</Badge>
-  }
-  
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
   }
 
   return (
@@ -64,11 +74,11 @@ export function ProductCard({ product }: ProductCardProps) {
             <div className="text-lg font-semibold text-primary font-headline whitespace-nowrap">
                 {product.discount_price ? (
                     <div className="flex flex-col items-end">
-                        <span>{formatCurrency(product.discount_price)}</span>
-                        <span className="text-sm text-muted-foreground line-through">{formatCurrency(product.price)}</span>
+                        <span>{formattedDiscountPrice}</span>
+                        <span className="text-sm text-muted-foreground line-through">{formattedPrice}</span>
                     </div>
                 ) : (
-                    <span>{formatCurrency(product.price)}</span>
+                    <span>{formattedPrice}</span>
                 )}
             </div>
         </div>
