@@ -135,7 +135,7 @@ export function PaymentModal() {
                 <Printer className="mr-2" />
                 {t('printReceipt')}
               </Button>
-               {isClient && lastCompletedOrder && (
+               {isClient && lastCompletedOrder ? (
                   <PDFDownloadLink
                     document={<ReceiptDocument order={lastCompletedOrder} t={t} />}
                     fileName={`receipt-${lastCompletedOrder.orderId}.pdf`}
@@ -148,7 +148,7 @@ export function PaymentModal() {
                       </Button>
                     )}
                   </PDFDownloadLink>
-                )}
+                ) : null}
               <Button className="w-full" onClick={handleFinish} variant="outline">
                 {t('close')}
               </Button>
